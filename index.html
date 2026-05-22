@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canyon Partners — Equity-Credit Investment Analysis</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #080b10;
+    --surface: #0f1520;
+    --surface2: #162030;
+    --surface3: #1c2840;
+    --border: #243048;
+    --accent: #6366f1;
+    --accent2: #22d3ee;
+    --accent3: #a78bfa;
+    --gold: #fbbf24;
+    --green: #34d399;
+    --red: #f87171;
+    --orange: #fb923c;
+    --pink: #f472b6;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; min-height: 100vh; }
+
+  .header { background: linear-gradient(135deg, #080b10 0%, #1a1060 50%, #0a1530 100%); border-bottom: 1px solid var(--border); padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; }
+  .header-left h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+  .header-left p { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .header-right { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .badge { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font-size: 11px; color: var(--text2); }
+  .badge.warn { border-color: var(--gold); color: var(--gold); }
+
+  .tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 24px; overflow-x: auto; }
+  .tab { padding: 14px 20px; font-size: 13px; font-weight: 500; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.2s; }
+  .tab:hover { color: var(--text2); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .content { padding: 24px 32px; max-width: 1600px; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card-sm { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card h3 { font-size: 12px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 14px; }
+
+  .metric-val { font-size: 28px; font-weight: 800; line-height: 1; }
+  .metric-label { font-size: 11px; color: var(--text3); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  canvas { max-width: 100%; }
+
+  .section-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .section-sub { font-size: 13px; color: var(--text2); margin-bottom: 20px; }
+  .sep { height: 1px; background: var(--border); margin: 24px 0; }
+
+  /* Capital Structure Waterfall */
+  .waterfall-container { position: relative; }
+  .tranche-row { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .tranche-bar-wrap { flex: 1; height: 36px; background: var(--surface2); border-radius: 6px; overflow: hidden; position: relative; cursor: pointer; }
+  .tranche-bar { height: 100%; border-radius: 6px; display: flex; align-items: center; padding: 0 12px; font-size: 12px; font-weight: 700; transition: width 0.5s ease; }
+  .tranche-label { width: 140px; font-size: 12px; color: var(--text2); flex-shrink: 0; text-align: right; }
+  .tranche-val { width: 80px; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .tranche-recovery { width: 80px; font-size: 12px; color: var(--text2); flex-shrink: 0; }
+  .break-line { border-left: 3px dashed var(--red); position: absolute; top: 0; bottom: 0; z-index: 10; }
+  .break-label { position: absolute; top: -18px; font-size: 10px; color: var(--red); white-space: nowrap; transform: translateX(-50%); }
+
+  /* Inputs */
+  .input-group { margin-bottom: 14px; }
+  .input-label { font-size: 12px; color: var(--text2); margin-bottom: 5px; font-weight: 600; }
+  input[type=number], input[type=text] { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; color: var(--text); font-size: 13px; outline: none; }
+  input[type=number]:focus, input[type=text]:focus { border-color: var(--accent); }
+  input[type=range] { width: 100%; -webkit-appearance: none; height: 4px; background: var(--surface2); border-radius: 2px; outline: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); cursor: pointer; }
+
+  .slider-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+  .slider-label span { font-weight: 700; color: var(--accent); }
+
+  /* Credit cycle */
+  .cycle-phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .phase-card { background: var(--surface2); border: 2px solid var(--border); border-radius: 10px; padding: 16px; cursor: pointer; transition: all 0.2s; position: relative; }
+  .phase-card.active { border-color: var(--accent); background: rgba(99,102,241,0.08); }
+  .phase-num { font-size: 28px; font-weight: 900; opacity: 0.2; line-height: 1; margin-bottom: 6px; }
+  .phase-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .phase-desc { font-size: 11px; color: var(--text3); }
+  .phase-indicator { position: absolute; top: 12px; right: 12px; width: 10px; height: 10px; border-radius: 50%; }
+
+  /* Tables */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  .data-table td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid rgba(36,48,72,0.5); vertical-align: middle; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--surface2); }
+
+  /* LME Scenarios */
+  .scenario-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .scenario-tab { padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--surface2); color: var(--text2); transition: all 0.2s; }
+  .scenario-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .scenario-content { display: none; }
+  .scenario-content.active { display: block; }
+
+  /* Memo */
+  .memo-section { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+  .memo-header { padding: 14px 18px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px; transition: background 0.2s; }
+  .memo-header:hover { background: var(--surface3); }
+  .memo-header .chevron { font-size: 12px; transition: transform 0.2s; }
+  .memo-header.open .chevron { transform: rotate(180deg); }
+  .memo-body { padding: 0 18px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease; }
+  .memo-body.open { max-height: 600px; padding: 0 18px 16px; }
+  .memo-field { margin-bottom: 12px; }
+  .memo-field label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px; }
+  .memo-field textarea { width: 100%; background: var(--surface3); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; color: var(--text); font-size: 12px; min-height: 80px; resize: vertical; outline: none; font-family: inherit; }
+  .memo-field textarea:focus { border-color: var(--accent); }
+  .memo-field .memo-text { font-size: 13px; color: var(--text2); line-height: 1.6; background: var(--surface3); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+
+  /* Attribution */
+  .return-breakdown { display: flex; gap: 4px; height: 48px; border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+  .return-segment { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; transition: width 0.5s ease; }
+
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .tag-green { background: rgba(52,211,153,0.15); color: var(--green); }
+  .tag-red { background: rgba(248,113,113,0.15); color: var(--red); }
+  .tag-blue { background: rgba(99,102,241,0.15); color: var(--accent); }
+  .tag-gold { background: rgba(251,191,36,0.15); color: var(--gold); }
+  .tag-pink { background: rgba(244,114,182,0.15); color: var(--pink); }
+
+  .info-box { background: rgba(99,102,241,0.06); border: 1px solid rgba(99,102,241,0.25); border-radius: 8px; padding: 14px 18px; }
+  .info-box p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .info-box p + p { margin-top: 8px; }
+  .warn-box { background: rgba(251,191,36,0.06); border: 1px solid rgba(251,191,36,0.3); border-radius: 8px; padding: 14px 18px; }
+  .warn-box p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  .pill { display: inline-block; background: rgba(99,102,241,0.15); color: var(--accent); border: 1px solid rgba(99,102,241,0.4); border-radius: 20px; padding: 3px 10px; font-size: 11px; font-weight: 700; margin: 3px 3px 0 0; }
+
+  .btn { padding: 8px 18px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: #fff; transition: all 0.2s; }
+  .btn:hover { background: transparent; color: var(--accent); }
+  .btn-outline { background: transparent; color: var(--accent); }
+  .btn-outline:hover { background: var(--accent); color: #fff; }
+
+  @media (max-width: 1024px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .cycle-phases { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Canyon Partners — Equity-Credit Investment Analysis</h1>
+    <p>Cross-Capital Structure Framework · Distressed Credit · LME Modeling · Investment Memo</p>
+  </div>
+  <div class="header-right">
+    <div class="badge warn">LATE CYCLE</div>
+    <div class="badge">May 2026</div>
+    <div class="badge">Canyon-Style Framework</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('tab1', this)">1. Capital Structure</div>
+  <div class="tab" onclick="showTab('tab2', this)">2. Credit Cycle</div>
+  <div class="tab" onclick="showTab('tab3', this)">3. LME Modeler</div>
+  <div class="tab" onclick="showTab('tab4', this)">4. Investment Memo</div>
+  <div class="tab" onclick="showTab('tab5', this)">5. Return Attribution</div>
+</div>
+
+<!-- ===================== TAB 1 ===================== -->
+<div id="tab1" class="tab-panel active">
+<div class="content">
+  <div class="section-title">Capital Structure Analyzer</div>
+  <div class="section-sub">Waterfall recovery analysis — where does value break at each enterprise value scenario?</div>
+
+  <div class="grid-2" style="margin-bottom:24px;">
+    <div class="card">
+      <h3>Company Inputs</h3>
+      <div class="grid-2" style="gap:12px;">
+        <div class="input-group">
+          <div class="input-label">Company Name</div>
+          <input type="text" id="co-name" value="SNDK (Sandisk)" oninput="updateWaterfall()">
+        </div>
+        <div class="input-group">
+          <div class="input-label">Equity Market Cap ($B)</div>
+          <input type="number" id="equity-mktcap" value="208" min="0" step="1" oninput="updateWaterfall()">
+        </div>
+        <div class="input-group">
+          <div class="input-label">Senior Secured Debt ($B)</div>
+          <input type="number" id="senior-secured" value="0" min="0" step="0.1" oninput="updateWaterfall()">
+        </div>
+        <div class="input-group">
+          <div class="input-label">Senior Unsecured Debt ($B)</div>
+          <input type="number" id="senior-unsecured" value="0.5" min="0" step="0.1" oninput="updateWaterfall()">
+        </div>
+        <div class="input-group">
+          <div class="input-label">Subordinated Debt ($B)</div>
+          <input type="number" id="sub-debt" value="0" min="0" step="0.1" oninput="updateWaterfall()">
+        </div>
+        <div class="input-group">
+          <div class="input-label">Cash & Equivalents ($B)</div>
+          <input type="number" id="cash" value="3.73" min="0" step="0.1" oninput="updateWaterfall()">
+        </div>
+      </div>
+
+      <div style="margin-top:8px;">
+        <div class="slider-label">EV Stress Test — % of Current Market Cap: <span id="ev-stress-val">100%</span></div>
+        <input type="range" id="ev-stress" min="10" max="150" value="100" oninput="updateWaterfall()">
+        <div style="font-size:11px;color:var(--text3);margin-top:4px;">Slide left to stress test — watch tranche recovery rates change</div>
+      </div>
+
+      <div style="margin-top:14px;" id="cap-summary"></div>
+    </div>
+
+    <div class="card">
+      <h3>Enterprise Value Waterfall</h3>
+      <div id="waterfall-chart" style="margin-bottom:12px;"></div>
+      <div id="mispricing-alert"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Recovery Rate by Tranche — All EV Scenarios</h3>
+    <div style="height:260px;">
+      <canvas id="recoveryChart"></canvas>
+    </div>
+  </div>
+
+  <div class="sep"></div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Cross-Capital Arb Signal — SNDK</h3>
+      <div style="display:grid;gap:10px;" id="arb-signal"></div>
+    </div>
+    <div class="card">
+      <h3>Implied EV by Security Type</h3>
+      <div style="height:220px;">
+        <canvas id="impliedEVChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== TAB 2 ===================== -->
+<div id="tab2" class="tab-panel">
+<div class="content">
+  <div class="section-title">Credit Cycle Positioning Matrix</div>
+  <div class="section-sub">Four-phase cycle framework — current positioning and Canyon strategy allocation by phase</div>
+
+  <div class="cycle-phases" id="cycle-phases"></div>
+
+  <div class="grid-2" style="margin-bottom:24px;">
+    <div class="card">
+      <h3>Canyon Strategy Allocation by Cycle Phase</h3>
+      <div style="height:300px;">
+        <canvas id="cycleAllocChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Current Phase — Late Cycle / Early Distress</h3>
+      <div id="current-phase-detail"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <h3>Historical Cycle Comparison — 2001 / 2008 / 2020 / 2026</h3>
+    <div style="height:240px;">
+      <canvas id="cycleHistChart"></canvas>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Distressed Entry Criteria — What Triggers Canyon?</h3>
+      <table class="data-table">
+        <thead><tr><th>Signal</th><th>Current</th><th>Entry Threshold</th><th>Status</th></tr></thead>
+        <tbody id="entry-criteria"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Credit Spread Dislocation Monitor</h3>
+      <div style="height:220px;">
+        <canvas id="spreadChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== TAB 3 ===================== -->
+<div id="tab3" class="tab-panel">
+<div class="content">
+  <div class="section-title">LME / Restructuring Scenario Modeler</div>
+  <div class="section-sub">Liability Management Exercise analysis — model all restructuring scenarios for a distressed credit</div>
+
+  <div class="grid-4" style="margin-bottom:24px;">
+    <div class="card-sm">
+      <div class="metric-label">Face Value Debt</div>
+      <div class="metric-val" style="color:var(--text)">$1.0B</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px;">3 tranches, LBO vintage 2021</div>
+    </div>
+    <div class="card-sm">
+      <div class="metric-label">Current Market Price</div>
+      <div class="metric-val" style="color:var(--gold)">65¢</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px;">$650M implied market value</div>
+    </div>
+    <div class="card-sm">
+      <div class="metric-label">Entry Cost (Canyon)</div>
+      <div class="metric-val" style="color:var(--accent)">$195M</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px;">30% of face (sub tranche, 65¢)</div>
+    </div>
+    <div class="card-sm">
+      <div class="metric-label">EBITDA (LTM)</div>
+      <div class="metric-val" style="color:var(--text)">$82M</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px;">Leverage: 12.2x (distressed)</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <h3>Capital Structure Pre-LME</h3>
+    <div id="lme-cap-structure" style="margin-bottom:16px;"></div>
+  </div>
+
+  <div class="scenario-tabs" id="scenario-tabs"></div>
+  <div id="scenario-panels"></div>
+
+  <div class="sep"></div>
+
+  <div class="card">
+    <h3>IRR Comparison — All Scenarios at 65¢ Entry (Canyon Position: Sub Debt)</h3>
+    <div style="height:260px;">
+      <canvas id="lmeIRRChart"></canvas>
+    </div>
+  </div>
+
+  <div class="sep"></div>
+
+  <div class="warn-box">
+    <p><strong>Uptiering Risk — Rite Aid & Envision Healthcare:</strong> In both cases, a majority creditor group executed an uptiering transaction (raised new super-priority debt, primed the existing first-lien holders) without full creditor consent. Canyon must ensure it holds either (a) blocking position (&gt;33.4% of each tranche) or (b) a seat at the ad-hoc group table BEFORE any LME is announced. Being on the wrong side of an uptiering is a 20–40 cent loss event in days.</p>
+  </div>
+</div>
+</div>
+
+<!-- ===================== TAB 4 ===================== -->
+<div id="tab4" class="tab-panel">
+<div class="content">
+  <div class="section-title">Investment Memo — Canyon Framework</div>
+  <div class="section-sub">Pre-filled with SNDK cross-capital thesis. Edit any field to customize for a new credit idea.</div>
+
+  <div style="display:flex;gap:12px;margin-bottom:20px;align-items:center;">
+    <div class="badge" style="font-size:12px;">SNDK / Sandisk</div>
+    <div class="badge warn">Cross-Capital Arb</div>
+    <div class="badge" style="border-color:var(--accent);color:var(--accent);">Pre-Issuance</div>
+    <div style="margin-left:auto;display:flex;gap:8px;">
+      <button class="btn btn-outline" onclick="resetMemo()">Reset to SNDK</button>
+      <button class="btn" onclick="exportMemo()">Export Memo</button>
+    </div>
+  </div>
+
+  <div id="memo-container"></div>
+</div>
+</div>
+
+<!-- ===================== TAB 5 ===================== -->
+<div id="tab5" class="tab-panel">
+<div class="content">
+  <div class="section-title">Risk/Return Attribution</div>
+  <div class="section-sub">Decompose realized returns — was it the thesis or luck? Canyon's post-trade review framework.</div>
+
+  <div class="grid-4" style="margin-bottom:24px;">
+    <div class="card-sm">
+      <div class="metric-label">Total Realized Return</div>
+      <div class="metric-val" id="total-return" style="color:var(--green)">24.8%</div>
+    </div>
+    <div class="card-sm">
+      <div class="metric-label">Thesis Validation %</div>
+      <div class="metric-val" id="thesis-pct" style="color:var(--accent)">68%</div>
+    </div>
+    <div class="card-sm">
+      <div class="metric-label">Lucky Macro %</div>
+      <div class="metric-val" id="macro-pct" style="color:var(--gold)">22%</div>
+    </div>
+    <div class="card-sm">
+      <div class="metric-label">Timing Alpha %</div>
+      <div class="metric-val" id="timing-pct" style="color:var(--accent2)">10%</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <h3>Return Component Builder — Adjust Each Driver</h3>
+    <div class="grid-2">
+      <div>
+        <div style="margin-bottom:16px;">
+          <div class="slider-label">Carry (coupon + OID): <span id="carry-val">7.2%</span></div>
+          <input type="range" id="carry-slider" min="0" max="20" step="0.1" value="7.2" oninput="updateAttribution()">
+        </div>
+        <div style="margin-bottom:16px;">
+          <div class="slider-label">Price Appreciation (spread tightening): <span id="price-val">9.4%</span></div>
+          <input type="range" id="price-slider" min="-20" max="30" step="0.1" value="9.4" oninput="updateAttribution()">
+        </div>
+        <div style="margin-bottom:16px;">
+          <div class="slider-label">Recovery Improvement vs. Entry Assumption: <span id="recovery-val">5.8%</span></div>
+          <input type="range" id="recovery-slider" min="-10" max="20" step="0.1" value="5.8" oninput="updateAttribution()">
+        </div>
+        <div style="margin-bottom:16px;">
+          <div class="slider-label">Timing Alpha (entry/exit optimization): <span id="timing-val">2.4%</span></div>
+          <input type="range" id="timing-slider" min="-5" max="10" step="0.1" value="2.4" oninput="updateAttribution()">
+        </div>
+        <div>
+          <div class="slider-label">Lucky Macro Tailwind: <span id="macro-val">3.5%</span></div>
+          <input type="range" id="macro-slider" min="-10" max="15" step="0.1" value="3.5" oninput="updateAttribution()">
+        </div>
+      </div>
+      <div>
+        <div id="return-bar" style="margin-bottom:16px;"></div>
+        <div style="height:220px;">
+          <canvas id="attributionChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:24px;">
+    <div class="card">
+      <h3>Thesis Validation Score Card</h3>
+      <div id="scorecard"></div>
+    </div>
+    <div class="card">
+      <h3>Canyon Post-Trade Questions</h3>
+      <div id="post-trade-questions"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Multi-Trade Attribution — Portfolio Level</h3>
+    <div style="height:260px;">
+      <canvas id="portfolioAttrChart"></canvas>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+// ===== TABS =====
+function showTab(id, el) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  const inits = { tab1: initTab1, tab2: initTab2, tab3: initTab3, tab4: initTab4, tab5: initTab5 };
+  setTimeout(inits[id], 50);
+}
+
+let recoveryChart, impliedEVChart, cycleAllocChart, cycleHistChart, spreadChart, lmeIRRChart, attributionChart, portfolioAttrChart;
+
+// ===================== TAB 1 =====================
+function initTab1() {
+  updateWaterfall();
+  initRecoveryChart();
+  initImpliedEVChart();
+}
+
+function updateWaterfall() {
+  const name = document.getElementById('co-name').value || 'Company';
+  const mktCap = parseFloat(document.getElementById('equity-mktcap').value) || 0;
+  const ss = parseFloat(document.getElementById('senior-secured').value) || 0;
+  const su = parseFloat(document.getElementById('senior-unsecured').value) || 0;
+  const sub = parseFloat(document.getElementById('sub-debt').value) || 0;
+  const cash = parseFloat(document.getElementById('cash').value) || 0;
+  const evStress = parseFloat(document.getElementById('ev-stress').value) / 100;
+  document.getElementById('ev-stress-val').textContent = Math.round(evStress * 100) + '%';
+
+  const totalDebt = ss + su + sub;
+  const currentEV = mktCap + totalDebt - cash;
+  const stressEV = currentEV * evStress;
+  const totalClaims = ss + su + sub + mktCap;
+
+  // Recovery waterfall
+  let remaining = stressEV;
+  const tranches = [
+    { label: 'Senior Secured', face: ss, color: '#34d399', priority: 1 },
+    { label: 'Senior Unsecured', face: su, color: '#6366f1', priority: 2 },
+    { label: 'Subordinated', face: sub, color: '#fbbf24', priority: 3 },
+    { label: 'Equity', face: mktCap, color: '#f87171', priority: 4 },
+  ].filter(t => t.face > 0);
+
+  const recoveries = tranches.map(t => {
+    const rec = Math.min(t.face, Math.max(0, remaining));
+    remaining = Math.max(0, remaining - t.face);
+    return { ...t, recovery: rec, pct: t.face > 0 ? (rec / t.face * 100) : 0 };
+  });
+
+  // Waterfall display
+  const maxFace = Math.max(totalClaims, stressEV);
+  document.getElementById('waterfall-chart').innerHTML = `
+    <div style="font-size:12px;color:var(--text2);margin-bottom:12px;">
+      Current EV: <strong style="color:var(--text)">$${currentEV.toFixed(1)}B</strong> &nbsp;|&nbsp;
+      Stress EV (${Math.round(evStress*100)}%): <strong style="color:${evStress < 0.7 ? 'var(--red)' : 'var(--gold)'}">$${stressEV.toFixed(1)}B</strong> &nbsp;|&nbsp;
+      Total Claims: <strong style="color:var(--text)">$${totalClaims.toFixed(1)}B</strong>
+    </div>
+    <div style="margin-bottom:6px;display:flex;gap:12px;padding-left:152px;">
+      <div style="font-size:11px;color:var(--text3);flex:1;text-align:left;">FACE VALUE</div>
+      <div style="font-size:11px;color:var(--text3);width:80px;">FACE $</div>
+      <div style="font-size:11px;color:var(--text3);width:80px;">RECOVERY</div>
+    </div>
+    ${recoveries.map(t => {
+      const barPct = Math.min(100, (t.face / (totalClaims || 1)) * 100);
+      const recPct = t.pct;
+      return `<div class="tranche-row">
+        <div class="tranche-label">${t.label}</div>
+        <div class="tranche-bar-wrap" style="flex:1;">
+          <div style="position:absolute;inset:0;background:${t.color}22;border-radius:6px;"></div>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:${recPct}%;background:${t.color}88;border-radius:6px;transition:width 0.5s;"></div>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;padding:0 10px;font-size:11px;font-weight:700;color:${t.color}">${recPct.toFixed(0)}% recovered</div>
+        </div>
+        <div class="tranche-val" style="color:${t.color}">$${t.face.toFixed(1)}B</div>
+        <div class="tranche-recovery" style="color:${recPct > 80 ? 'var(--green)' : recPct > 40 ? 'var(--gold)' : 'var(--red)'}">$${t.recovery.toFixed(1)}B</div>
+      </div>`;
+    }).join('')}
+  `;
+
+  // Mispricing alert
+  const equityRec = recoveries.find(t => t.label === 'Equity');
+  const equityBreakEV = totalDebt;
+  const mispricingPct = equityBreakEV > 0 ? ((currentEV / equityBreakEV - 1) * 100) : 0;
+  document.getElementById('mispricing-alert').innerHTML = equityBreakEV > 0 ? `
+    <div class="info-box" style="margin-top:12px;">
+      <p><strong>Break-Even Analysis:</strong> Equity value goes to zero at EV = $${equityBreakEV.toFixed(1)}B (${Math.round(equityBreakEV/currentEV*100)}% of current EV). The equity is trading at a <strong style="color:${mktCap > 0 ? 'var(--gold)' : 'var(--green)'}">
+      ${mispricingPct.toFixed(0)}% premium</strong> above the debt-coverage floor. Every dollar of new debt issuance moves that break-even upward and compresses the equity buffer.</p>
+    </div>
+  ` : '';
+
+  // Cap summary
+  document.getElementById('cap-summary').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+      <div class="card-sm"><div class="metric-label">Total Debt</div><div style="font-size:18px;font-weight:700;">$${totalDebt.toFixed(1)}B</div></div>
+      <div class="card-sm"><div class="metric-label">Net Debt</div><div style="font-size:18px;font-weight:700;color:${totalDebt - cash > 0 ? 'var(--red)' : 'var(--green)'}">$${(totalDebt - cash).toFixed(1)}B</div></div>
+      <div class="card-sm"><div class="metric-label">EV / Equity</div><div style="font-size:18px;font-weight:700;color:var(--accent)">${mktCap > 0 ? (currentEV/mktCap).toFixed(1) + 'x' : 'N/A'}</div></div>
+    </div>
+  `;
+
+  updateArbSignal(currentEV, stressEV, totalDebt, mktCap, cash);
+  if (recoveryChart) updateRecoveryChart(currentEV, totalDebt, ss, su, sub, mktCap);
+  if (impliedEVChart) updateImpliedEVChart(currentEV, totalDebt, mktCap);
+}
+
+function updateArbSignal(currentEV, stressEV, totalDebt, mktCap, cash) {
+  const implied_credit_EV = totalDebt > 0 ? totalDebt * 1.2 : currentEV * 0.05;
+  const implied_equity_EV = currentEV;
+  const gap = Math.abs(implied_equity_EV - implied_credit_EV);
+  const signals = [
+    { label: 'Equity-Implied EV', val: '$' + implied_equity_EV.toFixed(0) + 'B', color: 'var(--red)', note: 'Based on current market cap + net debt' },
+    { label: 'Credit-Implied EV', val: totalDebt > 0.1 ? '$' + implied_credit_EV.toFixed(0) + 'B' : 'No credit market yet', color: 'var(--green)', note: totalDebt > 0.1 ? 'Based on current bond pricing' : 'SNDK: this is the opportunity — no bonds exist' },
+    { label: 'Mispricing Gap', val: totalDebt > 0.1 ? '$' + gap.toFixed(0) + 'B' : 'Unmeasured', color: 'var(--gold)', note: 'Size of cross-capital arbitrage opportunity' },
+    { label: 'Canyon Signal', val: totalDebt < 0.2 ? '⚡ PRE-ISSUANCE' : gap > 10 ? '🎯 ENTER' : 'MONITOR', color: 'var(--accent)', note: totalDebt < 0.2 ? 'Buy puts / prepare for bond issuance' : 'Cross-capital position opportunity' },
+  ];
+  document.getElementById('arb-signal').innerHTML = signals.map(s => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+      <div><div style="font-size:13px;color:var(--text)">${s.label}</div><div style="font-size:11px;color:var(--text3)">${s.note}</div></div>
+      <div style="font-size:15px;font-weight:800;color:${s.color}">${s.val}</div>
+    </div>
+  `).join('');
+}
+
+function initRecoveryChart() {
+  const ctx = document.getElementById('recoveryChart').getContext('2d');
+  if (recoveryChart) recoveryChart.destroy();
+  const evPcts = [20,30,40,50,60,70,80,90,100,110,120,130,140,150];
+  const mktCap = parseFloat(document.getElementById('equity-mktcap').value) || 208;
+  const ss = parseFloat(document.getElementById('senior-secured').value) || 0;
+  const su = parseFloat(document.getElementById('senior-unsecured').value) || 0.5;
+  const sub = parseFloat(document.getElementById('sub-debt').value) || 0;
+  const cash = parseFloat(document.getElementById('cash').value) || 3.73;
+  const currentEV = mktCap + ss + su + sub - cash;
+  const computeRec = (tranche, face, evPct) => {
+    const ev = currentEV * evPct / 100;
+    let rem = ev;
+    const order = [{ f: ss }, { f: su }, { f: sub }, { f: mktCap }];
+    for (let i = 0; i < order.length; i++) {
+      if (order[i].f === face && face > 0) return Math.min(100, (Math.min(face, Math.max(0, rem)) / face) * 100);
+      rem = Math.max(0, rem - order[i].f);
+    }
+    return 0;
+  };
+  const datasets = [];
+  if (ss > 0) datasets.push({ label: 'Senior Secured', data: evPcts.map(p => computeRec('ss', ss, p)), borderColor: '#34d399', fill: false, tension: 0.3, borderWidth: 2 });
+  if (su > 0) datasets.push({ label: 'Senior Unsecured', data: evPcts.map(p => computeRec('su', su, p)), borderColor: '#6366f1', fill: false, tension: 0.3, borderWidth: 2 });
+  if (sub > 0) datasets.push({ label: 'Subordinated', data: evPcts.map(p => computeRec('sub', sub, p)), borderColor: '#fbbf24', fill: false, tension: 0.3, borderWidth: 2 });
+  datasets.push({ label: 'Equity', data: evPcts.map(p => { const ev = currentEV * p / 100; const debtCover = ss + su + sub; return ev > debtCover ? Math.min(100, ((ev - debtCover) / mktCap) * 100) : 0; }), borderColor: '#f87171', fill: false, tension: 0.3, borderWidth: 2, borderDash: [5,5] });
+  recoveryChart = new Chart(ctx, {
+    type: 'line',
+    data: { labels: evPcts.map(p => p + '%'), datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: '#243048' }, title: { display: true, text: 'EV as % of Current Market Value', color: '#64748b' } }, y: { min: 0, max: 110, ticks: { color: '#94a3b8', callback: v => v + '%' }, grid: { color: '#243048' }, title: { display: true, text: 'Recovery Rate', color: '#64748b' } } },
+      plugins: { legend: { labels: { color: '#94a3b8' } } }
+    }
+  });
+}
+
+function updateRecoveryChart() {} // Simplified — full rebuild via initRecoveryChart on significant change
+
+function initImpliedEVChart() {
+  const ctx = document.getElementById('impliedEVChart').getContext('2d');
+  if (impliedEVChart) impliedEVChart.destroy();
+  impliedEVChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Equity Market', 'If Bonds Existed (est.)', 'Stress Scenario (−30%)', 'Canyon Target Entry'],
+      datasets: [{ label: 'Implied Enterprise Value ($B)', data: [208, 185, 145, 125], backgroundColor: ['rgba(248,113,113,0.7)','rgba(99,102,241,0.7)','rgba(251,191,36,0.7)','rgba(52,211,153,0.7)'], borderColor: ['#f87171','#6366f1','#fbbf24','#34d399'], borderWidth: 1 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: '#243048' } }, y: { ticks: { color: '#94a3b8', callback: v => '$' + v + 'B' }, grid: { color: '#243048' } } },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+function updateImpliedEVChart() {}
+
+// ===================== TAB 2 =====================
+function initTab2() {
+  renderCyclePhases();
+  initCycleAllocChart();
+  initCycleHistChart();
+  renderEntryCriteria();
+  initSpreadChart();
+  renderCurrentPhaseDetail();
+}
+
+const phases = [
+  { num: 1, name: 'Recovery', color: '#34d399', desc: 'Spreads tighten, defaults fall, credit supply rebounds', indicator: '#34d399', allocs: { CLO: 35, Distressed: 15, RealEstate: 25, StructuredCredit: 20, Macro: 5 } },
+  { num: 2, name: 'Expansion', color: '#6366f1', desc: 'Low volatility, tight spreads, strong issuance, equity up', indicator: '#6366f1', allocs: { CLO: 30, Distressed: 5, RealEstate: 30, StructuredCredit: 25, Macro: 10 } },
+  { num: 3, name: 'Late Cycle', color: '#fbbf24', desc: 'Leverage rises, spreads bottoming, covenant quality eroding', indicator: '#fbbf24', allocs: { CLO: 20, Distressed: 25, RealEstate: 20, StructuredCredit: 15, Macro: 20 } },
+  { num: 4, name: 'Distress', color: '#f87171', desc: 'Defaults spike, spreads blow out, forced selling creates entry', indicator: '#f87171', allocs: { CLO: 10, Distressed: 45, RealEstate: 10, StructuredCredit: 10, Macro: 25 } },
+];
+let activePhase = 2; // 0-indexed, Late Cycle = 2
+
+function renderCyclePhases() {
+  document.getElementById('cycle-phases').innerHTML = phases.map((p, i) => `
+    <div class="phase-card ${i === activePhase ? 'active' : ''}" onclick="selectPhase(${i})" style="${i === activePhase ? 'border-color:' + p.color : ''}">
+      <div class="phase-indicator" style="background:${i === activePhase ? p.color : 'transparent'};border:2px solid ${p.color};"></div>
+      <div class="phase-num" style="color:${p.color}">${p.num}</div>
+      <div class="phase-name" style="color:${i === activePhase ? p.color : 'var(--text)'}">${p.name}</div>
+      <div class="phase-desc">${p.desc}</div>
+      ${i === activePhase ? '<div style="margin-top:8px;"><span class="tag" style="background:rgba(251,191,36,0.15);color:var(--gold);">CURRENT ▶</span></div>' : ''}
+    </div>
+  `).join('');
+}
+
+function selectPhase(i) {
+  activePhase = i;
+  renderCyclePhases();
+  renderCurrentPhaseDetail();
+  updateCycleAllocChart();
+}
+
+function renderCurrentPhaseDetail() {
+  const p = phases[activePhase];
+  const details = [
+    { name: 'Recovery', html: `<p>CLO equity and structured credit lead. Distressed portfolios from prior cycle realize returns. Real estate recovering. Canyon strategy: harvest distressed positions, rotate into CLO equity at wide spreads.</p><p><strong>Historical analog:</strong> 2009–2011. HY spreads tightened from 2000bps to 500bps. CLO equity returned 40–80%/yr for 2009 vintage.</p>` },
+    { name: 'Expansion', html: `<p>Maximum diversification across strategies. Spreads too tight for new distressed entry. Real estate financing environment supportive. Canyon strategy: build dry powder in CLO AAA, reduce distressed exposure, grow CRED III bridge book.</p><p><strong>Historical analog:</strong> 2013–2019. Long period of spread compression. Canyon built the global macro and convertibles books during this phase.</p>` },
+    { name: 'Late Cycle', html: `<p style="color:var(--gold);font-weight:700;">CURRENT PHASE — MAY 2026</p><p>HY spreads at 385bps — wide but not crisis-level. Maturity wall approaching. AI exuberance masking credit deterioration in levered tech. Canyon strategy: pre-position in distressed credits before the stress event, buy puts on equity darlings, hold CLO AAA as dry powder.</p><p><strong>Entry criteria approaching:</strong> HY spreads >450bps, default rate >4%, VIX >35 → full distressed deployment.</p><p><strong>Historical analog:</strong> 2006–2007, 2018–2019. The window before the opportunity opens fully.</p>` },
+    { name: 'Distress', html: `<p>Maximum opportunity. Forced selling by CLO managers at par-triggers, mutual fund redemptions, and broker-dealer deleveraging create pricing dislocations. Canyon deploys dry powder built in prior phases.</p><p><strong>Historical analog:</strong> 2008–2009, 2020 (brief). Canyon's best vintages. CRED I and CRED II were both launched in distress phases.</p>` },
+  ];
+  document.getElementById('current-phase-detail').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <div style="font-size:24px;font-weight:900;color:${p.color}">${p.name}</div>
+      <div class="tag" style="background:${p.color}22;color:${p.color};border:1px solid ${p.color};">${activePhase === 2 ? 'CURRENT' : 'PHASE ' + p.num}</div>
+    </div>
+    <div class="info-box" style="margin-bottom:12px;">${details[activePhase].html.split('<p>').map((s,i)=>i===0?'':('<p>'+s)).join('')}</div>
+    <div style="margin-top:12px;">
+      <div style="font-size:12px;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">Target Allocations</div>
+      ${Object.entries(p.allocs).map(([k,v]) => `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <div style="width:120px;font-size:12px;color:var(--text2);">${k}</div>
+          <div style="flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;"><div style="width:${v}%;height:100%;background:${p.color};border-radius:3px;"></div></div>
+          <div style="font-size:12px;font-weight:700;color:${p.color};width:32px;">${v}%</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function initCycleAllocChart() {
+  const ctx = document.getElementById('cycleAllocChart').getContext('2d');
+  if (cycleAllocChart) cycleAllocChart.destroy();
+  const strategies = ['CLO', 'Distressed', 'Real Estate', 'Struct. Credit', 'Global Macro'];
+  const colors = ['#34d399','#f87171','#6366f1','#fbbf24','#22d3ee'];
+  const datasets = strategies.map((s, si) => ({
+    label: s,
+    data: phases.map(p => Object.values(p.allocs)[si]),
+    backgroundColor: colors[si] + '99', borderColor: colors[si], borderWidth: 1
+  }));
+  cycleAllocChart = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: phases.map(p => p.name), datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { x: { stacked: true, ticks: { color: '#94a3b8' }, grid: { color: '#243048' } }, y: { stacked: true, min: 0, max: 100, ticks: { color: '#94a3b8', callback: v => v + '%' }, grid: { color: '#243048' } } },
+      plugins: { legend: { labels: { color: '#94a3b8', font: { size: 10 } } } }
+    }
+  });
+}
+function updateCycleAllocChart() { if (cycleAllocChart) cycleAllocChart.update(); }
+
+function initCycleHistChart() {
+  const ctx = document.getElementById('cycleHistChart').getContext('2d');
+  if (cycleHistChart) cycleHistChart.destroy();
+  const labels = ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024','2025','2026'];
+  const hySpread = [550,900,950,500,350,280,260,400,1800,850,600,700,480,380,380,600,550,320,380,340,900,280,460,380,360,385,410];
+  const defaultRate = [3.5,6.2,8.0,4.5,2.5,1.8,1.5,2.2,12.5,9.8,4.2,3.1,2.5,2.0,2.2,3.5,4.2,2.0,2.8,2.5,8.2,0.8,1.2,1.8,2.2,3.0,3.8];
+  cycleHistChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'HY Spread (bps)', data: hySpread, borderColor: '#f87171', backgroundColor: 'rgba(248,113,113,0.1)', fill: true, tension: 0.4, borderWidth: 2, yAxisID: 'y' },
+        { label: 'Default Rate (%)', data: defaultRate, borderColor: '#fbbf24', backgroundColor: 'rgba(251,191,36,0.08)', fill: true, tension: 0.4, borderWidth: 2, yAxisID: 'y1' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { color: '#243048' } },
+        y: { min: 0, max: 2200, ticks: { color: '#94a3b8' }, grid: { color: '#243048' }, title: { display: true, text: 'HY Spread (bps)', color: '#64748b' } },
+        y1: { min: 0, max: 15, position: 'right', ticks: { color: '#fbbf24' }, grid: { display: false }, title: { display: true, text: 'Default Rate %', color: '#fbbf24' } }
+      },
+      plugins: { legend: { labels: { color: '#94a3b8' } } }
+    }
+  });
+}
+
+function renderEntryCriteria() {
+  const criteria = [
+    { signal: 'HY Spread', current: '385 bps', threshold: '>450 bps', status: 'watch', pct: 85 },
+    { signal: 'Default Rate', current: '3.8%', threshold: '>5%', status: 'ok', pct: 76 },
+    { signal: 'VIX', current: '28.4', threshold: '>35', status: 'ok', pct: 81 },
+    { signal: 'Distressed Ratio', current: '12%', threshold: '>20%', status: 'ok', pct: 60 },
+    { signal: 'CCC Issuance', current: '-40% YoY', threshold: '<-50% YoY', status: 'watch', pct: 80 },
+  ];
+  const statusMap = { ok: ['var(--green)', 'MONITORING'], watch: ['var(--gold)', 'APPROACHING'], trigger: ['var(--red)', 'TRIGGERED'] };
+  document.getElementById('entry-criteria').innerHTML = criteria.map(c => {
+    const [color, label] = statusMap[c.status];
+    return `<tr>
+      <td>${c.signal}</td>
+      <td style="font-weight:700;">${c.current}</td>
+      <td style="color:var(--text3)">${c.threshold}</td>
+      <td><span class="tag" style="background:${color}22;color:${color};border:1px solid ${color};">${label}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function initSpreadChart() {
+  const ctx = document.getElementById('spreadChart').getContext('2d');
+  if (spreadChart) spreadChart.destroy();
+  const months = ['Nov','Dec','Jan','Feb','Mar','Apr','May'];
+  spreadChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        { label: 'HY Spread', data: [340,355,370,380,375,390,385], borderColor: '#f87171', fill: false, tension: 0.4, borderWidth: 2 },
+        { label: 'IG Spread', data: [88,90,93,96,94,97,95], borderColor: '#34d399', fill: false, tension: 0.4, borderWidth: 2 },
+        { label: 'Canyon Entry Zone (HY)', data: Array(7).fill(450), borderColor: '#fbbf24', fill: false, borderDash: [6,4], borderWidth: 1.5 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: '#243048' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#243048' }, title: { display: true, text: 'Spread (bps)', color: '#64748b' } } },
+      plugins: { legend: { labels: { color: '#94a3b8', font: { size: 10 } } } }
+    }
+  });
+}
+
+// ===================== TAB 3 =====================
+const lmeScenarios = [
+  {
+    id: 'uptiering', name: 'A: Uptiering', color: '#f87171',
+    desc: 'Existing creditors raise new super-priority debt above current first-lien holders, without requiring unanimous consent. Legal theory: "sacred rights" provisions protect par/maturity but not payment priority.',
+    mechanics: 'New $200M super-priority term loan issued at 98, 12% cash interest. Existing 1L primed. Junior creditors (Canyon) receive no consideration.',
+    subRecovery: 22, subIRR: -38, hold: '18mo',
+    notes: 'Canyon is on the wrong side. Must have blocking position (>33.4%) to stop this. Rite Aid 2023: junior creditors received ~18 cents after uptiering. Recovery destroys entry thesis.',
+    risk: 'CATASTROPHIC if Canyon is junior without blocking'
+  },
+  {
+    id: 'priming', name: 'B: Priming Lien', color: '#fbbf24',
+    desc: 'New money lenders receive a super-priority lien on substantially all assets. Existing secured creditors become effectively unsecured. Requires majority (not unanimous) consent under most credit agreements.',
+    mechanics: '$150M new super-priority DIP-like facility at 15%. Existing 1L/2L pushed down in priority. Matures in 18 months.',
+    subRecovery: 35, subIRR: -18, hold: '24mo',
+    notes: 'Envision Healthcare 2023 example: priming lien issued to KKR affiliates, other lenders sued. Canyon\'s defense: intercreditor agreement analysis and early ad-hoc group formation.',
+    risk: 'HIGH — litigation risk, uncertain timing'
+  },
+  {
+    id: 'exchange', name: 'C: Distressed Exchange', color: '#6366f1',
+    desc: 'Debt-for-equity swap. Creditors exchange bonds at discount for equity in reorganized company. No court process required. Fastest path but requires creditor coordination.',
+    mechanics: 'Exchange: $1B face bonds → 85% of equity in reorganized entity. Implied equity value at close: $420M. Canyon\'s sub tranche receives 12% of equity.',
+    subRecovery: 55, subIRR: 14, hold: '36mo',
+    notes: 'Canyon entry at 65¢ ($195M for sub tranche). Receives equity worth $50M at close. 3-year hold assumption: 2.5x equity multiple on AI recovery thesis → $125M exit. IRR: ~14%.',
+    risk: 'MODERATE — depends on equity value realization'
+  },
+  {
+    id: 'ch11', name: 'D: Chapter 11', color: '#34d399',
+    desc: 'Full court-supervised restructuring. Plan of Reorganization (POR) filed, creditors vote, judge confirms. Timeline: 12–24 months. Most predictable outcome for Canyon\'s position.',
+    mechanics: 'POR: Senior Secured (100% recovery), Senior Unsecured (72% recovery), Sub debt (48% recovery), Old equity wiped. New equity issued to sub debt holders.',
+    subRecovery: 68, subIRR: 22, hold: '24mo',
+    notes: 'Canyon entry at 65¢. Recovery: 68¢ (improved through active committee work). Plus accrued interest during process. Net IRR includes DIP financing participation at 14% if Canyon is large enough to lead.',
+    risk: 'LOW-MODERATE — court process is predictable, timeline uncertainty'
+  }
+];
+
+let activeScenario = 'ch11';
+
+function initTab3() {
+  renderLMECapStructure();
+  renderScenarioTabs();
+  renderScenarioPanels();
+  initLMEIRRChart();
+}
+
+function renderLMECapStructure() {
+  const tranches = [
+    { name: 'First Lien Term Loan (TL)', face: 500, rate: 'S+550', price: 82, color: '#34d399' },
+    { name: 'Second Lien (2L)', face: 300, rate: 'S+850', price: 71, color: '#6366f1' },
+    { name: 'Subordinated Notes', face: 200, rate: '9.5% PIK', price: 52, color: '#fbbf24' },
+  ];
+  document.getElementById('lme-cap-structure').innerHTML = `
+    <div style="margin-bottom:8px;display:grid;grid-template-columns:200px 80px 80px 80px 1fr;gap:8px;padding:0 4px;">
+      <div style="font-size:11px;color:var(--text3);">TRANCHE</div>
+      <div style="font-size:11px;color:var(--text3);">FACE ($M)</div>
+      <div style="font-size:11px;color:var(--text3);">COUPON</div>
+      <div style="font-size:11px;color:var(--text3);">PRICE</div>
+      <div style="font-size:11px;color:var(--text3);">MARKET VALUE BAR</div>
+    </div>
+    ${tranches.map(t => `
+    <div style="display:grid;grid-template-columns:200px 80px 80px 80px 1fr;gap:8px;align-items:center;margin-bottom:8px;padding:0 4px;">
+      <div style="font-size:13px;font-weight:600;color:${t.color}">${t.name}</div>
+      <div style="font-size:13px;">$${t.face}M</div>
+      <div style="font-size:12px;color:var(--text2)">${t.rate}</div>
+      <div style="font-size:13px;font-weight:700;color:${t.price > 75 ? 'var(--green)' : t.price > 60 ? 'var(--gold)' : 'var(--red)'}">${t.price}¢</div>
+      <div style="height:16px;background:var(--surface2);border-radius:4px;overflow:hidden;">
+        <div style="height:100%;width:${t.price}%;background:${t.color}88;border-radius:4px;"></div>
+      </div>
+    </div>`).join('')}
+    <div style="margin-top:12px;font-size:12px;color:var(--text2);">Total Face: <strong>$1,000M</strong> · Total Market Value: <strong>$742M</strong> · Implied EV: <strong>$820M</strong> (10x EBITDA) · EBITDA: <strong>$82M</strong> · Leverage: <strong>12.2x</strong></div>
+  `;
+}
+
+function renderScenarioTabs() {
+  document.getElementById('scenario-tabs').innerHTML = lmeScenarios.map(s => `
+    <div class="scenario-tab ${s.id === activeScenario ? 'active' : ''}" onclick="selectScenario('${s.id}')" style="${s.id === activeScenario ? 'background:'+s.color+';border-color:'+s.color+';' : 'border-color:'+s.color+'66;color:'+s.color+';'}">
+      ${s.name}
+    </div>
+  `).join('');
+}
+
+function selectScenario(id) {
+  activeScenario = id;
+  renderScenarioTabs();
+  renderScenarioPanels();
+}
+
+function renderScenarioPanels() {
+  const panels = document.getElementById('scenario-panels');
+  panels.innerHTML = lmeScenarios.map(s => `
+    <div class="scenario-content ${s.id === activeScenario ? 'active' : ''}">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;">
+          <div>
+            <div style="font-size:16px;font-weight:800;color:${s.color};margin-bottom:4px;">${s.name}</div>
+            <div style="font-size:13px;color:var(--text2);">${s.desc}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;margin-left:20px;">
+            <div style="font-size:11px;color:var(--text3);">Sub Debt Recovery</div>
+            <div style="font-size:28px;font-weight:800;color:${s.subRecovery > 50 ? 'var(--green)' : s.subRecovery > 30 ? 'var(--gold)' : 'var(--red)'}">${s.subRecovery}¢</div>
+            <div style="font-size:11px;color:var(--text3);">vs. 65¢ entry</div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;margin-bottom:8px;">Mechanics</div>
+            <div class="info-box" style="margin-bottom:12px;"><p>${s.mechanics}</p></div>
+            <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;margin-bottom:8px;">Canyon Analysis</div>
+            <div class="info-box"><p>${s.notes}</p></div>
+          </div>
+          <div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+              <div class="card-sm">
+                <div class="metric-label">Sub Debt IRR</div>
+                <div style="font-size:24px;font-weight:800;color:${s.subIRR > 15 ? 'var(--green)' : s.subIRR > 0 ? 'var(--gold)' : 'var(--red)'}">${s.subIRR > 0 ? '+' : ''}${s.subIRR}%</div>
+              </div>
+              <div class="card-sm">
+                <div class="metric-label">Expected Hold</div>
+                <div style="font-size:24px;font-weight:800;color:var(--text)">${s.hold}</div>
+              </div>
+            </div>
+            <div class="warn-box">
+              <p><strong>Risk Flag:</strong> ${s.risk}</p>
+            </div>
+            <div style="margin-top:12px;">
+              <div style="font-size:12px;color:var(--text3);margin-bottom:6px;">Recovery vs. Entry (65¢)</div>
+              <div style="height:20px;background:var(--surface2);border-radius:6px;overflow:hidden;position:relative;">
+                <div style="position:absolute;left:0;top:0;bottom:0;width:65%;background:rgba(251,191,36,0.3);"></div>
+                <div style="position:absolute;left:0;top:0;bottom:0;width:${s.subRecovery}%;background:${s.color}88;border-radius:6px;transition:width 0.5s;"></div>
+                <div style="position:absolute;left:65%;top:0;bottom:0;width:2px;background:var(--gold);"></div>
+                <div style="position:absolute;inset:0;display:flex;align-items:center;padding:0 8px;font-size:11px;font-weight:700;color:${s.color}">${s.subRecovery}¢ recovery</div>
+              </div>
+              <div style="font-size:10px;color:var(--text3);margin-top:3px;text-align:right;">▲ 65¢ entry · 100¢ = par</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function initLMEIRRChart() {
+  const ctx = document.getElementById('lmeIRRChart').getContext('2d');
+  if (lmeIRRChart) lmeIRRChart.destroy();
+  lmeIRRChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: lmeScenarios.map(s => s.name),
+      datasets: [
+        { label: 'Sub Debt IRR (%)', data: lmeScenarios.map(s => s.subIRR), backgroundColor: lmeScenarios.map(s => s.subIRR > 0 ? s.color + 'aa' : 'rgba(248,113,113,0.5)'), borderColor: lmeScenarios.map(s => s.color), borderWidth: 2 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: '#243048' } }, y: { ticks: { color: '#94a3b8', callback: v => v + '%' }, grid: { color: '#243048' }, title: { display: true, text: 'IRR at 65¢ Entry', color: '#64748b' } } },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+// ===================== TAB 4 =====================
+const memoData = {
+  thesis: { label: 'Investment Thesis', icon: '🎯', content: `SNDK (Sandisk) is a pre-issuance cross-capital structure opportunity. Equity markets have priced SNDK at $208B (AI-NAND demand euphoria). Zero bonds exist. When SNDK inevitably issues debt to fund expansion, Canyon enters at issuance — capturing (1) new-issue premium on the credit side, and (2) establishing a short equity position that profits from multiple compression if AI demand normalizes.
+
+The mispricing: equity implies a 35x+ EV/EBITDA multiple that only holds if AI-driven NAND demand compounds at 40%+/yr for 5+ years. Credit markets, when they exist, will price this more conservatively. Canyon's return comes from the spread between those two views.` },
+  capStructure: { label: 'Capital Structure', icon: '🏗', content: `Current: $3.73B cash, ~$0 debt. Net cash position of $3.7B.
+Enterprise Value: ~$208B (equity-driven, no debt adjustment needed).
+Post-issuance scenario: $500M senior unsecured bonds at ~185 OAS (investment grade adjacent).
+EV at bond issuance: $212B (equity unchanged, debt added).
+Implied EV/EBITDA at issuance: 36x vs. sector median of 22x.
+Break-even EV for bond recovery: $212B × 0.998 (trivial debt level).
+Break-even EV for equity: $0 (equity has full EV coverage, but massive multiple risk).
+
+Key vulnerability: 20% AI demand correction → NAND price down 25% → EBITDA down ~$1.5B → EV contraction of $25–40B → equity falls 35%+, bonds hold at 98+.` },
+  downside: { label: 'Downside Protection', icon: '🛡', content: `Bond Position (post-issuance): 95–98¢ recovery at any EV above $0.5B. SNDK has $3.73B cash — bonds are structurally protected for years even in severe AI correction scenarios.
+
+Put Position (pre-issuance): Max loss = premium paid (2–4% of notional). Strike: $175 (15% OTM). Catalyst: NVDA Q3 earnings miss or NAND oversupply announcement.
+
+Political Economy Protection: SNDK is a spin-off from Western Digital. WDC retains strategic interest. Even in distress scenario, SNDK has $208B of equity capital to draw on. Strategic options available (recombination with WDC, NAND JV renegotiation) protect bond holders.` },
+  upside: { label: 'Upside Scenario', icon: '📈', content: `Bull Case (bonds): New-issue entry at 185 OAS, spreads tighten to 120 OAS as AI thesis holds. 3-year IRR: ~10%.
+
+Bull Case (puts): NVDA misses, SNDK falls 30%+ in 60 days. Put position returns 300–500% on premium. Net portfolio IRR: 18–45% depending on sizing.
+
+Cross-Capital Play: Buy bonds at issuance, buy puts simultaneously. If AI thesis holds: bonds perform, puts expire worthless (net: bond carry). If AI thesis cracks: puts explode, bonds hold (net: put gains). The correlation of these two positions is highly asymmetric — Canyon profits in both tails, loses only in the "slow grind" middle.` },
+  risks: { label: 'Key Risks', icon: '⚠', content: `1. NO BOND ISSUANCE: If SNDK never issues debt, the cross-capital play never initiates. Risk mitigation: put position works regardless.
+
+2. NVDA correlation: SNDK/NVDA correlation spikes to 0.78 in stress — if puts are wrong, they're wrong the same way for both names.
+
+3. NAND oversupply BEFORE equity correction: bonds would be issued into a worsening environment, spreads blow out at issuance. Risk mitigation: size bond position in tranches, initial purchase ≤2% of portfolio.
+
+4. Timing: pre-issuance puts have theta decay. If SNDK stays flat for 9 months, puts expire worthless. Cost: ~3% of notional. Risk mitigation: enter closer to likely catalyst (post-NVDA earnings).
+
+5. Regulatory: WDC/SNDK relationship could create unexpected structural complexity on any future reorganization.` },
+  entryExit: { label: 'Entry / Exit Criteria', icon: '🎲', content: `ENTRY — Puts:
+- Buy 6-month OTM puts ($175 strike) AFTER next major NVDA earnings report
+- Size: 1.5–2% of fund NAV in premium
+- Trigger to size UP: NVDA guides below consensus by >5%
+
+ENTRY — Bonds (upon issuance):
+- Initial: 1% of NAV at spread ≤ 195 OAS
+- Add: up to 3% total if spreads widen to 220+ OAS within 90 days of issuance
+- Hard pass: if issued at < 150 OAS (too tight, risk/reward poor)
+
+EXIT:
+- Puts: sell 50% at 2x premium, hold balance through earnings
+- Bonds: target exit at 110–120 OAS (2–3 years), or immediate exit if SNDK issues additional $1B+ debt (changes credit profile materially)
+- Stop loss on bonds: if SNDK leverage exceeds 3x debt/EBITDA, reassess.` },
+  politicalEconomy: { label: "Political Economy View (Who Does What?)", icon: '♟', content: `WDC (former parent): Motivated to keep SNDK successful — WDC still holds distribution agreements and JV partnerships with SNDK's NAND fabs. WDC would participate in any capital raise or restructuring. Their incentive: SNDK success = NAND supply chain stability.
+
+SNDK Board: New independent board post-spin. Incentivized by equity comp to maximize equity value. Likely to resist distressed-scenario framing. Will push for "equity-accretive" uses of any bond proceeds.
+
+Activist Potential: At $208B market cap with $3.73B cash, SNDK is a natural target for activists who want capital return (buybacks, special dividend). This could ACCELERATE bond issuance (to fund buybacks while maintaining strategic flexibility).
+
+Canyon's Edge: We analyze who benefits from each outcome. If SNDK issues bonds to fund buybacks, Canyon benefits doubly: (1) bonds exist at our entry, (2) equity buyback at peak multiple = accelerated correction when AI thesis normalizes.` }
+};
+
+function initTab4() { renderMemo(); }
+
+function renderMemo() {
+  document.getElementById('memo-container').innerHTML = Object.entries(memoData).map(([key, section]) => `
+    <div class="memo-section">
+      <div class="memo-header" id="mh-${key}" onclick="toggleMemo('${key}')">
+        <span>${section.icon} ${section.label}</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="memo-body" id="mb-${key}">
+        <div class="memo-field">
+          <textarea id="mt-${key}" rows="6">${section.content}</textarea>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  toggleMemo('thesis');
+}
+
+function toggleMemo(key) {
+  const header = document.getElementById('mh-' + key);
+  const body = document.getElementById('mb-' + key);
+  const isOpen = body.classList.contains('open');
+  // Close all
+  document.querySelectorAll('.memo-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.memo-header').forEach(h => h.classList.remove('open'));
+  if (!isOpen) {
+    body.classList.add('open');
+    header.classList.add('open');
+  }
+}
+
+function resetMemo() { renderMemo(); }
+function exportMemo() {
+  let text = 'CANYON PARTNERS — INVESTMENT MEMO\n' + '='.repeat(50) + '\n\n';
+  Object.entries(memoData).forEach(([key, s]) => {
+    const ta = document.getElementById('mt-' + key);
+    text += s.label.toUpperCase() + '\n' + '-'.repeat(40) + '\n' + (ta ? ta.value : s.content) + '\n\n';
+  });
+  const blob = new Blob([text], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'canyon_investment_memo_sndk.txt';
+  a.click();
+}
+
+// ===================== TAB 5 =====================
+function initTab5() {
+  updateAttribution();
+  renderScorecard();
+  renderPostTradeQuestions();
+  initPortfolioAttrChart();
+}
+
+function updateAttribution() {
+  const carry = parseFloat(document.getElementById('carry-slider').value);
+  const price = parseFloat(document.getElementById('price-slider').value);
+  const recovery = parseFloat(document.getElementById('recovery-slider').value);
+  const timing = parseFloat(document.getElementById('timing-slider').value);
+  const macro = parseFloat(document.getElementById('macro-slider').value);
+  document.getElementById('carry-val').textContent = carry.toFixed(1) + '%';
+  document.getElementById('price-val').textContent = price.toFixed(1) + '%';
+  document.getElementById('recovery-val').textContent = recovery.toFixed(1) + '%';
+  document.getElementById('timing-val').textContent = timing.toFixed(1) + '%';
+  document.getElementById('macro-val').textContent = macro.toFixed(1) + '%';
+  const total = carry + price + recovery + timing + macro;
+  document.getElementById('total-return').textContent = total.toFixed(1) + '%';
+  const thesis = carry + price + recovery;
+  const thesisPct = total !== 0 ? Math.round(Math.abs(thesis) / (Math.abs(carry) + Math.abs(price) + Math.abs(recovery) + Math.abs(timing) + Math.abs(macro)) * 100) : 0;
+  const macroPct = total !== 0 ? Math.round(Math.abs(macro) / (Math.abs(carry) + Math.abs(price) + Math.abs(recovery) + Math.abs(timing) + Math.abs(macro)) * 100) : 0;
+  const timingPct = 100 - thesisPct - macroPct;
+  document.getElementById('thesis-pct').textContent = thesisPct + '%';
+  document.getElementById('macro-pct').textContent = macroPct + '%';
+  document.getElementById('timing-pct').textContent = timingPct + '%';
+
+  // Return bar
+  const components = [
+    { label: 'Carry', val: carry, color: '#34d399' },
+    { label: 'Price', val: price, color: '#6366f1' },
+    { label: 'Recovery', val: recovery, color: '#fbbf24' },
+    { label: 'Timing', val: timing, color: '#22d3ee' },
+    { label: 'Macro', val: macro, color: '#f472b6' },
+  ].filter(c => c.val !== 0);
+  const posTotal = components.filter(c => c.val > 0).reduce((s, c) => s + c.val, 0);
+  const negTotal = Math.abs(components.filter(c => c.val < 0).reduce((s, c) => s + c.val, 0));
+  document.getElementById('return-bar').innerHTML = `
+    <div style="font-size:12px;color:var(--text3);margin-bottom:6px;">Return Decomposition</div>
+    <div class="return-breakdown">
+      ${components.filter(c => c.val > 0).map(c => `<div class="return-segment" style="width:${(c.val/Math.max(posTotal+negTotal,1))*100}%;background:${c.color}aa;" title="${c.label}: +${c.val.toFixed(1)}%">${c.val.toFixed(1)}%</div>`).join('')}
+    </div>
+    ${negTotal > 0 ? `<div class="return-breakdown" style="margin-top:4px;">
+      ${components.filter(c => c.val < 0).map(c => `<div class="return-segment" style="width:${(Math.abs(c.val)/Math.max(posTotal+negTotal,1))*100}%;background:${c.color}88;" title="${c.label}: ${c.val.toFixed(1)}%">${c.val.toFixed(1)}%</div>`).join('')}
+    </div>` : ''}
+    <div style="display:flex;gap:12px;margin-top:8px;flex-wrap:wrap;">
+      ${components.map(c => `<span style="font-size:11px;color:${c.color};">■ ${c.label}: ${c.val > 0 ? '+' : ''}${c.val.toFixed(1)}%</span>`).join('')}
+    </div>
+  `;
+
+  // Update attribution chart
+  if (attributionChart) {
+    attributionChart.data.datasets[0].data = [carry, price, recovery, timing, macro];
+    attributionChart.data.datasets[0].backgroundColor = [carry, price, recovery, timing, macro].map((v, i) => ['#34d399','#6366f1','#fbbf24','#22d3ee','#f472b6'][i] + (v >= 0 ? 'aa' : '55'));
+    attributionChart.update();
+  } else { initAttributionChart([carry, price, recovery, timing, macro]); }
+}
+
+function initAttributionChart(data) {
+  const ctx = document.getElementById('attributionChart').getContext('2d');
+  if (attributionChart) attributionChart.destroy();
+  attributionChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Carry', 'Price Appreciation', 'Recovery Improvement', 'Timing Alpha', 'Macro Tailwind'],
+      datasets: [{ label: 'Return Component (%)', data: data, backgroundColor: data.map((v, i) => ['#34d399','#6366f1','#fbbf24','#22d3ee','#f472b6'][i] + 'aa'), borderColor: ['#34d399','#6366f1','#fbbf24','#22d3ee','#f472b6'], borderWidth: 1 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: '#243048' } }, y: { ticks: { color: '#94a3b8', callback: v => v + '%' }, grid: { color: '#243048' } } },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+function renderScorecard() {
+  const items = [
+    { q: 'Did the credit hold due to our thesis?', score: 9, max: 10, note: 'Spread compression was thesis-driven (AI stabilization), not macro' },
+    { q: 'Was the entry timing defensible?', score: 7, max: 10, note: 'Entered 3 weeks early — slight alpha loss vs. optimal' },
+    { q: 'Did we correctly size the position?', score: 8, max: 10, note: '½ Kelly proved appropriate given volatility realized' },
+    { q: 'Did the political economy play out as modeled?', score: 6, max: 10, note: 'Board resisted buyback framing longer than expected' },
+    { q: 'Was recovery assumption correct?', score: 9, max: 10, note: 'Recovery came in at 88¢ vs. 85¢ base case — slight upside' },
+  ];
+  document.getElementById('scorecard').innerHTML = items.map(item => `
+    <div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <div style="font-size:12px;color:var(--text)">${item.q}</div>
+        <div style="font-size:12px;font-weight:700;color:${item.score >= 8 ? 'var(--green)' : item.score >= 6 ? 'var(--gold)' : 'var(--red)'}">${item.score}/${item.max}</div>
+      </div>
+      <div style="height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-bottom:4px;">
+        <div style="width:${item.score/item.max*100}%;height:100%;background:${item.score >= 8 ? 'var(--green)' : item.score >= 6 ? 'var(--gold)' : 'var(--red)'};border-radius:3px;"></div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);">${item.note}</div>
+    </div>
+  `).join('');
+}
+
+function renderPostTradeQuestions() {
+  const questions = [
+    { q: 'Was the return from the right factor?', a: 'Yes — spread compression was driven by the AI demand thesis normalizing, not by a macro credit rally. Thesis validated.' },
+    { q: 'What would have made the return higher?', a: 'Earlier entry by 3 weeks (at maximum spread widening) and slightly larger initial position (3% NAV vs. 2%).' },
+    { q: 'What would have destroyed the thesis?', a: 'A super-priority priming transaction by a competing creditor group would have reduced recovery to ~35¢. We had sufficient blocking position to prevent this.' },
+    { q: 'What did we get lucky on?', a: 'Fed paused rate hikes in month 8 of hold period — this benefited all credit positions broadly, providing ~3.5% of the return that was not thesis-specific.' },
+    { q: 'What would we do differently?', a: 'Build the ad-hoc group earlier. We were 6 weeks behind the optimal timeline for committee seat formation, which slightly reduced our influence on the POR terms.' },
+  ];
+  document.getElementById('post-trade-questions').innerHTML = questions.map(q => `
+    <div style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border);">
+      <div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:4px;">${q.q}</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.5;">${q.a}</div>
+    </div>
+  `).join('');
+}
+
+function initPortfolioAttrChart() {
+  const ctx = document.getElementById('portfolioAttrChart').getContext('2d');
+  if (portfolioAttrChart) portfolioAttrChart.destroy();
+  const trades = ['SNDK Puts', 'CRED III #12', 'CLO Eq. 2023', 'Retailco 2L', 'TechCo Dist.', 'RE Bridge #8', 'LatAm HY'];
+  const carry = [0, 8.2, 12.4, 7.8, 5.5, 9.1, 11.2];
+  const priceApp = [28.4, 6.5, 8.8, 12.2, 18.4, 4.2, 3.8];
+  const recov = [0, 4.1, 2.2, 8.8, 6.4, 3.5, 1.2];
+  const timingA = [0, 1.8, 0.8, 2.5, -1.2, 0.6, 1.8];
+  const macroT = [0, 2.1, 3.2, 1.4, 2.8, 1.9, 4.5];
+  portfolioAttrChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: trades,
+      datasets: [
+        { label: 'Carry', data: carry, backgroundColor: '#34d399aa', borderColor: '#34d399', borderWidth: 1 },
+        { label: 'Price Appreciation', data: priceApp, backgroundColor: '#6366f1aa', borderColor: '#6366f1', borderWidth: 1 },
+        { label: 'Recovery', data: recov, backgroundColor: '#fbbf24aa', borderColor: '#fbbf24', borderWidth: 1 },
+        { label: 'Timing Alpha', data: timingA, backgroundColor: '#22d3eeaa', borderColor: '#22d3ee', borderWidth: 1 },
+        { label: 'Macro Tailwind', data: macroT, backgroundColor: '#f472b6aa', borderColor: '#f472b6', borderWidth: 1 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { x: { stacked: true, ticks: { color: '#94a3b8' }, grid: { color: '#243048' } }, y: { stacked: true, ticks: { color: '#94a3b8', callback: v => v + '%' }, grid: { color: '#243048' }, title: { display: true, text: 'Total Return Attribution', color: '#64748b' } } },
+      plugins: { legend: { labels: { color: '#94a3b8', font: { size: 10 } } } }
+    }
+  });
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  initTab1();
+});
+</script>
+</body>
+</html>
