@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Canyon Partners — Equity-Credit Investment Analysis</title>
+<title>Yon Partners — Equity-Credit Investment Analysis</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
   :root {
@@ -153,13 +153,13 @@
 
 <div class="header">
   <div class="header-left">
-    <h1>Canyon Partners — Equity-Credit Investment Analysis</h1>
+    <h1>Yon Partners — Equity-Credit Investment Analysis</h1>
     <p>Cross-Capital Structure Framework · Distressed Credit · LME Modeling · Investment Memo</p>
   </div>
   <div class="header-right">
     <div class="badge warn">LATE CYCLE</div>
     <div class="badge">May 2026</div>
-    <div class="badge">Canyon-Style Framework</div>
+    <div class="badge">Yon-Style Framework</div>
   </div>
 </div>
 
@@ -251,13 +251,13 @@
 <div id="tab2" class="tab-panel">
 <div class="content">
   <div class="section-title">Credit Cycle Positioning Matrix</div>
-  <div class="section-sub">Four-phase cycle framework — current positioning and Canyon strategy allocation by phase</div>
+  <div class="section-sub">Four-phase cycle framework — current positioning and Yon strategy allocation by phase</div>
 
   <div class="cycle-phases" id="cycle-phases"></div>
 
   <div class="grid-2" style="margin-bottom:24px;">
     <div class="card">
-      <h3>Canyon Strategy Allocation by Cycle Phase</h3>
+      <h3>Yon Strategy Allocation by Cycle Phase</h3>
       <div style="height:300px;">
         <canvas id="cycleAllocChart"></canvas>
       </div>
@@ -277,7 +277,7 @@
 
   <div class="grid-2">
     <div class="card">
-      <h3>Distressed Entry Criteria — What Triggers Canyon?</h3>
+      <h3>Distressed Entry Criteria — What Triggers Yon?</h3>
       <table class="data-table">
         <thead><tr><th>Signal</th><th>Current</th><th>Entry Threshold</th><th>Status</th></tr></thead>
         <tbody id="entry-criteria"></tbody>
@@ -311,7 +311,7 @@
       <div style="font-size:11px;color:var(--text3);margin-top:4px;">$650M implied market value</div>
     </div>
     <div class="card-sm">
-      <div class="metric-label">Entry Cost (Canyon)</div>
+      <div class="metric-label">Entry Cost (Yon)</div>
       <div class="metric-val" style="color:var(--accent)">$195M</div>
       <div style="font-size:11px;color:var(--text3);margin-top:4px;">30% of face (sub tranche, 65¢)</div>
     </div>
@@ -333,7 +333,7 @@
   <div class="sep"></div>
 
   <div class="card">
-    <h3>IRR Comparison — All Scenarios at 65¢ Entry (Canyon Position: Sub Debt)</h3>
+    <h3>IRR Comparison — All Scenarios at 65¢ Entry (Yon Position: Sub Debt)</h3>
     <div style="height:260px;">
       <canvas id="lmeIRRChart"></canvas>
     </div>
@@ -342,7 +342,7 @@
   <div class="sep"></div>
 
   <div class="warn-box">
-    <p><strong>Uptiering Risk — Rite Aid & Envision Healthcare:</strong> In both cases, a majority creditor group executed an uptiering transaction (raised new super-priority debt, primed the existing first-lien holders) without full creditor consent. Canyon must ensure it holds either (a) blocking position (&gt;33.4% of each tranche) or (b) a seat at the ad-hoc group table BEFORE any LME is announced. Being on the wrong side of an uptiering is a 20–40 cent loss event in days.</p>
+    <p><strong>Uptiering Risk — Rite Aid & Envision Healthcare:</strong> In both cases, a majority creditor group executed an uptiering transaction (raised new super-priority debt, primed the existing first-lien holders) without full creditor consent. Yon must ensure it holds either (a) blocking position (&gt;33.4% of each tranche) or (b) a seat at the ad-hoc group table BEFORE any LME is announced. Being on the wrong side of an uptiering is a 20–40 cent loss event in days.</p>
   </div>
 </div>
 </div>
@@ -350,7 +350,7 @@
 <!-- ===================== TAB 4 ===================== -->
 <div id="tab4" class="tab-panel">
 <div class="content">
-  <div class="section-title">Investment Memo — Canyon Framework</div>
+  <div class="section-title">Investment Memo — Yon Framework</div>
   <div class="section-sub">Pre-filled with SNDK cross-capital thesis. Edit any field to customize for a new credit idea.</div>
 
   <div style="display:flex;gap:12px;margin-bottom:20px;align-items:center;">
@@ -371,7 +371,7 @@
 <div id="tab5" class="tab-panel">
 <div class="content">
   <div class="section-title">Risk/Return Attribution</div>
-  <div class="section-sub">Decompose realized returns — was it the thesis or luck? Canyon's post-trade review framework.</div>
+  <div class="section-sub">Decompose realized returns — was it the thesis or luck? Yon's post-trade review framework.</div>
 
   <div class="grid-4" style="margin-bottom:24px;">
     <div class="card-sm">
@@ -432,7 +432,7 @@
       <div id="scorecard"></div>
     </div>
     <div class="card">
-      <h3>Canyon Post-Trade Questions</h3>
+      <h3>Yon Post-Trade Questions</h3>
       <div id="post-trade-questions"></div>
     </div>
   </div>
@@ -558,7 +558,7 @@ function updateArbSignal(currentEV, stressEV, totalDebt, mktCap, cash) {
     { label: 'Equity-Implied EV', val: '$' + implied_equity_EV.toFixed(0) + 'B', color: 'var(--red)', note: 'Based on current market cap + net debt' },
     { label: 'Credit-Implied EV', val: totalDebt > 0.1 ? '$' + implied_credit_EV.toFixed(0) + 'B' : 'No credit market yet', color: 'var(--green)', note: totalDebt > 0.1 ? 'Based on current bond pricing' : 'SNDK: this is the opportunity — no bonds exist' },
     { label: 'Mispricing Gap', val: totalDebt > 0.1 ? '$' + gap.toFixed(0) + 'B' : 'Unmeasured', color: 'var(--gold)', note: 'Size of cross-capital arbitrage opportunity' },
-    { label: 'Canyon Signal', val: totalDebt < 0.2 ? '⚡ PRE-ISSUANCE' : gap > 10 ? '🎯 ENTER' : 'MONITOR', color: 'var(--accent)', note: totalDebt < 0.2 ? 'Buy puts / prepare for bond issuance' : 'Cross-capital position opportunity' },
+    { label: 'Yon Signal', val: totalDebt < 0.2 ? '⚡ PRE-ISSUANCE' : gap > 10 ? '🎯 ENTER' : 'MONITOR', color: 'var(--accent)', note: totalDebt < 0.2 ? 'Buy puts / prepare for bond issuance' : 'Cross-capital position opportunity' },
   ];
   document.getElementById('arb-signal').innerHTML = signals.map(s => `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
@@ -612,7 +612,7 @@ function initImpliedEVChart() {
   impliedEVChart = new Chart(ctx, {
     type: 'bar',
     data: {
-      labels: ['Equity Market', 'If Bonds Existed (est.)', 'Stress Scenario (−30%)', 'Canyon Target Entry'],
+      labels: ['Equity Market', 'If Bonds Existed (est.)', 'Stress Scenario (−30%)', 'Yon Target Entry'],
       datasets: [{ label: 'Implied Enterprise Value ($B)', data: [208, 185, 145, 125], backgroundColor: ['rgba(248,113,113,0.7)','rgba(99,102,241,0.7)','rgba(251,191,36,0.7)','rgba(52,211,153,0.7)'], borderColor: ['#f87171','#6366f1','#fbbf24','#34d399'], borderWidth: 1 }]
     },
     options: {
@@ -664,10 +664,10 @@ function selectPhase(i) {
 function renderCurrentPhaseDetail() {
   const p = phases[activePhase];
   const details = [
-    { name: 'Recovery', html: `<p>CLO equity and structured credit lead. Distressed portfolios from prior cycle realize returns. Real estate recovering. Canyon strategy: harvest distressed positions, rotate into CLO equity at wide spreads.</p><p><strong>Historical analog:</strong> 2009–2011. HY spreads tightened from 2000bps to 500bps. CLO equity returned 40–80%/yr for 2009 vintage.</p>` },
-    { name: 'Expansion', html: `<p>Maximum diversification across strategies. Spreads too tight for new distressed entry. Real estate financing environment supportive. Canyon strategy: build dry powder in CLO AAA, reduce distressed exposure, grow CRED III bridge book.</p><p><strong>Historical analog:</strong> 2013–2019. Long period of spread compression. Canyon built the global macro and convertibles books during this phase.</p>` },
-    { name: 'Late Cycle', html: `<p style="color:var(--gold);font-weight:700;">CURRENT PHASE — MAY 2026</p><p>HY spreads at 385bps — wide but not crisis-level. Maturity wall approaching. AI exuberance masking credit deterioration in levered tech. Canyon strategy: pre-position in distressed credits before the stress event, buy puts on equity darlings, hold CLO AAA as dry powder.</p><p><strong>Entry criteria approaching:</strong> HY spreads >450bps, default rate >4%, VIX >35 → full distressed deployment.</p><p><strong>Historical analog:</strong> 2006–2007, 2018–2019. The window before the opportunity opens fully.</p>` },
-    { name: 'Distress', html: `<p>Maximum opportunity. Forced selling by CLO managers at par-triggers, mutual fund redemptions, and broker-dealer deleveraging create pricing dislocations. Canyon deploys dry powder built in prior phases.</p><p><strong>Historical analog:</strong> 2008–2009, 2020 (brief). Canyon's best vintages. CRED I and CRED II were both launched in distress phases.</p>` },
+    { name: 'Recovery', html: `<p>CLO equity and structured credit lead. Distressed portfolios from prior cycle realize returns. Real estate recovering. Yon strategy: harvest distressed positions, rotate into CLO equity at wide spreads.</p><p><strong>Historical analog:</strong> 2009–2011. HY spreads tightened from 2000bps to 500bps. CLO equity returned 40–80%/yr for 2009 vintage.</p>` },
+    { name: 'Expansion', html: `<p>Maximum diversification across strategies. Spreads too tight for new distressed entry. Real estate financing environment supportive. Yon strategy: build dry powder in CLO AAA, reduce distressed exposure, grow CRED III bridge book.</p><p><strong>Historical analog:</strong> 2013–2019. Long period of spread compression. Yon built the global macro and convertibles books during this phase.</p>` },
+    { name: 'Late Cycle', html: `<p style="color:var(--gold);font-weight:700;">CURRENT PHASE — MAY 2026</p><p>HY spreads at 385bps — wide but not crisis-level. Maturity wall approaching. AI exuberance masking credit deterioration in levered tech. Yon strategy: pre-position in distressed credits before the stress event, buy puts on equity darlings, hold CLO AAA as dry powder.</p><p><strong>Entry criteria approaching:</strong> HY spreads >450bps, default rate >4%, VIX >35 → full distressed deployment.</p><p><strong>Historical analog:</strong> 2006–2007, 2018–2019. The window before the opportunity opens fully.</p>` },
+    { name: 'Distress', html: `<p>Maximum opportunity. Forced selling by CLO managers at par-triggers, mutual fund redemptions, and broker-dealer deleveraging create pricing dislocations. Yon deploys dry powder built in prior phases.</p><p><strong>Historical analog:</strong> 2008–2009, 2020 (brief). Yon's best vintages. CRED I and CRED II were both launched in distress phases.</p>` },
   ];
   document.getElementById('current-phase-detail').innerHTML = `
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
@@ -768,7 +768,7 @@ function initSpreadChart() {
       datasets: [
         { label: 'HY Spread', data: [340,355,370,380,375,390,385], borderColor: '#f87171', fill: false, tension: 0.4, borderWidth: 2 },
         { label: 'IG Spread', data: [88,90,93,96,94,97,95], borderColor: '#34d399', fill: false, tension: 0.4, borderWidth: 2 },
-        { label: 'Canyon Entry Zone (HY)', data: Array(7).fill(450), borderColor: '#fbbf24', fill: false, borderDash: [6,4], borderWidth: 1.5 }
+        { label: 'Yon Entry Zone (HY)', data: Array(7).fill(450), borderColor: '#fbbf24', fill: false, borderDash: [6,4], borderWidth: 1.5 }
       ]
     },
     options: {
@@ -784,33 +784,33 @@ const lmeScenarios = [
   {
     id: 'uptiering', name: 'A: Uptiering', color: '#f87171',
     desc: 'Existing creditors raise new super-priority debt above current first-lien holders, without requiring unanimous consent. Legal theory: "sacred rights" provisions protect par/maturity but not payment priority.',
-    mechanics: 'New $200M super-priority term loan issued at 98, 12% cash interest. Existing 1L primed. Junior creditors (Canyon) receive no consideration.',
+    mechanics: 'New $200M super-priority term loan issued at 98, 12% cash interest. Existing 1L primed. Junior creditors (Yon) receive no consideration.',
     subRecovery: 22, subIRR: -38, hold: '18mo',
-    notes: 'Canyon is on the wrong side. Must have blocking position (>33.4%) to stop this. Rite Aid 2023: junior creditors received ~18 cents after uptiering. Recovery destroys entry thesis.',
-    risk: 'CATASTROPHIC if Canyon is junior without blocking'
+    notes: 'Yon is on the wrong side. Must have blocking position (>33.4%) to stop this. Rite Aid 2023: junior creditors received ~18 cents after uptiering. Recovery destroys entry thesis.',
+    risk: 'CATASTROPHIC if Yon is junior without blocking'
   },
   {
     id: 'priming', name: 'B: Priming Lien', color: '#fbbf24',
     desc: 'New money lenders receive a super-priority lien on substantially all assets. Existing secured creditors become effectively unsecured. Requires majority (not unanimous) consent under most credit agreements.',
     mechanics: '$150M new super-priority DIP-like facility at 15%. Existing 1L/2L pushed down in priority. Matures in 18 months.',
     subRecovery: 35, subIRR: -18, hold: '24mo',
-    notes: 'Envision Healthcare 2023 example: priming lien issued to KKR affiliates, other lenders sued. Canyon\'s defense: intercreditor agreement analysis and early ad-hoc group formation.',
+    notes: 'Envision Healthcare 2023 example: priming lien issued to KKR affiliates, other lenders sued. Yon\'s defense: intercreditor agreement analysis and early ad-hoc group formation.',
     risk: 'HIGH — litigation risk, uncertain timing'
   },
   {
     id: 'exchange', name: 'C: Distressed Exchange', color: '#6366f1',
     desc: 'Debt-for-equity swap. Creditors exchange bonds at discount for equity in reorganized company. No court process required. Fastest path but requires creditor coordination.',
-    mechanics: 'Exchange: $1B face bonds → 85% of equity in reorganized entity. Implied equity value at close: $420M. Canyon\'s sub tranche receives 12% of equity.',
+    mechanics: 'Exchange: $1B face bonds → 85% of equity in reorganized entity. Implied equity value at close: $420M. Yon\'s sub tranche receives 12% of equity.',
     subRecovery: 55, subIRR: 14, hold: '36mo',
-    notes: 'Canyon entry at 65¢ ($195M for sub tranche). Receives equity worth $50M at close. 3-year hold assumption: 2.5x equity multiple on AI recovery thesis → $125M exit. IRR: ~14%.',
+    notes: 'Yon entry at 65¢ ($195M for sub tranche). Receives equity worth $50M at close. 3-year hold assumption: 2.5x equity multiple on AI recovery thesis → $125M exit. IRR: ~14%.',
     risk: 'MODERATE — depends on equity value realization'
   },
   {
     id: 'ch11', name: 'D: Chapter 11', color: '#34d399',
-    desc: 'Full court-supervised restructuring. Plan of Reorganization (POR) filed, creditors vote, judge confirms. Timeline: 12–24 months. Most predictable outcome for Canyon\'s position.',
+    desc: 'Full court-supervised restructuring. Plan of Reorganization (POR) filed, creditors vote, judge confirms. Timeline: 12–24 months. Most predictable outcome for Yon\'s position.',
     mechanics: 'POR: Senior Secured (100% recovery), Senior Unsecured (72% recovery), Sub debt (48% recovery), Old equity wiped. New equity issued to sub debt holders.',
     subRecovery: 68, subIRR: 22, hold: '24mo',
-    notes: 'Canyon entry at 65¢. Recovery: 68¢ (improved through active committee work). Plus accrued interest during process. Net IRR includes DIP financing participation at 14% if Canyon is large enough to lead.',
+    notes: 'Yon entry at 65¢. Recovery: 68¢ (improved through active committee work). Plus accrued interest during process. Net IRR includes DIP financing participation at 14% if Yon is large enough to lead.',
     risk: 'LOW-MODERATE — court process is predictable, timeline uncertainty'
   }
 ];
@@ -886,7 +886,7 @@ function renderScenarioPanels() {
           <div>
             <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;margin-bottom:8px;">Mechanics</div>
             <div class="info-box" style="margin-bottom:12px;"><p>${s.mechanics}</p></div>
-            <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;margin-bottom:8px;">Canyon Analysis</div>
+            <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;margin-bottom:8px;">Yon Analysis</div>
             <div class="info-box"><p>${s.notes}</p></div>
           </div>
           <div>
@@ -941,9 +941,9 @@ function initLMEIRRChart() {
 
 // ===================== TAB 4 =====================
 const memoData = {
-  thesis: { label: 'Investment Thesis', icon: '🎯', content: `SNDK (Sandisk) is a pre-issuance cross-capital structure opportunity. Equity markets have priced SNDK at $208B (AI-NAND demand euphoria). Zero bonds exist. When SNDK inevitably issues debt to fund expansion, Canyon enters at issuance — capturing (1) new-issue premium on the credit side, and (2) establishing a short equity position that profits from multiple compression if AI demand normalizes.
+  thesis: { label: 'Investment Thesis', icon: '🎯', content: `SNDK (Sandisk) is a pre-issuance cross-capital structure opportunity. Equity markets have priced SNDK at $208B (AI-NAND demand euphoria). Zero bonds exist. When SNDK inevitably issues debt to fund expansion, Yon enters at issuance — capturing (1) new-issue premium on the credit side, and (2) establishing a short equity position that profits from multiple compression if AI demand normalizes.
 
-The mispricing: equity implies a 35x+ EV/EBITDA multiple that only holds if AI-driven NAND demand compounds at 40%+/yr for 5+ years. Credit markets, when they exist, will price this more conservatively. Canyon's return comes from the spread between those two views.` },
+The mispricing: equity implies a 35x+ EV/EBITDA multiple that only holds if AI-driven NAND demand compounds at 40%+/yr for 5+ years. Credit markets, when they exist, will price this more conservatively. Yon's return comes from the spread between those two views.` },
   capStructure: { label: 'Capital Structure', icon: '🏗', content: `Current: $3.73B cash, ~$0 debt. Net cash position of $3.7B.
 Enterprise Value: ~$208B (equity-driven, no debt adjustment needed).
 Post-issuance scenario: $500M senior unsecured bonds at ~185 OAS (investment grade adjacent).
@@ -962,7 +962,7 @@ Political Economy Protection: SNDK is a spin-off from Western Digital. WDC retai
 
 Bull Case (puts): NVDA misses, SNDK falls 30%+ in 60 days. Put position returns 300–500% on premium. Net portfolio IRR: 18–45% depending on sizing.
 
-Cross-Capital Play: Buy bonds at issuance, buy puts simultaneously. If AI thesis holds: bonds perform, puts expire worthless (net: bond carry). If AI thesis cracks: puts explode, bonds hold (net: put gains). The correlation of these two positions is highly asymmetric — Canyon profits in both tails, loses only in the "slow grind" middle.` },
+Cross-Capital Play: Buy bonds at issuance, buy puts simultaneously. If AI thesis holds: bonds perform, puts expire worthless (net: bond carry). If AI thesis cracks: puts explode, bonds hold (net: put gains). The correlation of these two positions is highly asymmetric — Yon profits in both tails, loses only in the "slow grind" middle.` },
   risks: { label: 'Key Risks', icon: '⚠', content: `1. NO BOND ISSUANCE: If SNDK never issues debt, the cross-capital play never initiates. Risk mitigation: put position works regardless.
 
 2. NVDA correlation: SNDK/NVDA correlation spikes to 0.78 in stress — if puts are wrong, they're wrong the same way for both names.
@@ -992,7 +992,7 @@ SNDK Board: New independent board post-spin. Incentivized by equity comp to maxi
 
 Activist Potential: At $208B market cap with $3.73B cash, SNDK is a natural target for activists who want capital return (buybacks, special dividend). This could ACCELERATE bond issuance (to fund buybacks while maintaining strategic flexibility).
 
-Canyon's Edge: We analyze who benefits from each outcome. If SNDK issues bonds to fund buybacks, Canyon benefits doubly: (1) bonds exist at our entry, (2) equity buyback at peak multiple = accelerated correction when AI thesis normalizes.` }
+Yon's Edge: We analyze who benefits from each outcome. If SNDK issues bonds to fund buybacks, Yon benefits doubly: (1) bonds exist at our entry, (2) equity buyback at peak multiple = accelerated correction when AI thesis normalizes.` }
 };
 
 function initTab4() { renderMemo(); }
